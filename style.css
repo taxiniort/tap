@@ -779,6 +779,8 @@ i.metro { background: #eb6834; }
 }
 
 /* Recherche de FINESS */
+/* Téléphones étroits : TAP, Partagé et FINESS tiennent sur la même ligne */
+@media (max-width: 385px) { .tab { padding-left: 11px; padding-right: 11px; } }
 .tab.onglet-medical { background: #c9f0d8; border-color: #8fd3ab; color: #00803e; }
 .tab.onglet-medical:hover { background: #b5e8c9; color: #00803e; }
 .tab.onglet-medical.active {

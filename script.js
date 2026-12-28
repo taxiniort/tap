@@ -106,6 +106,7 @@ function openTab(tabId, event) {
 
     // Les tarifs ont pu être modifiés depuis le dernier affichage
     if (tabId === 'tab_graph') dessinerGraphiques();
+    if (tabId === 'tab_finess') preparerAnnuaire();
 
     // Section commentée : Possibilité de réinitialiser les badges (Consult/Hospit) au changement d'onglet
     /* const bandes = document.querySelectorAll(".type-bande");
@@ -647,6 +648,7 @@ function choisirDepartement(numero) {
     document.querySelectorAll('.num-dep').forEach(el => { el.textContent = numero; });
     document.querySelectorAll('.bouton-cpts').forEach(el => { el.style.display = dep.carteCPTS ? '' : 'none'; });
     dessinerGraphiques();
+    if (document.getElementById('tab_finess').classList.contains('active')) preparerAnnuaire();
 
     // Les résultats affichés correspondaient à l'ancien département
     document.getElementById('resultsPartage').innerHTML = '';
@@ -1111,6 +1113,206 @@ document.getElementById('boutonPartagerApp').addEventListener('click', async () 
     // Sinon (souvent sur ordinateur) : copie du lien
     message.textContent = await copierTexte(ADRESSE_SITE) ? 'Lien du site copié ✓' : ADRESSE_SITE;
     setTimeout(() => { message.textContent = ''; }, 3000);
+});
+
+
+/* ==========================================================================
+   RECHERCHE DE FINESS (Annuaire Santé, publié sur data.gouv.fr)
+   ========================================================================== */
+
+const URL_ANNUAIRE = 'https://tabular-api.data.gouv.fr/api/resources/fffda7e9-0ea2-4c35-bba0-4496f3af935d/data/csv/';
+const COLONNES_ANNUAIRE = ["Nom d'exercice", "Prénom d'exercice", 'Libellé savoir-faire', 'Numéro FINESS site',
+    'Raison sociale site', 'Numéro Voie (coord. structure)', 'Libellé type de voie (coord. structure)',
+    'Libellé Voie (coord. structure)', 'Code postal (coord. structure)', 'Libellé commune (coord. structure)'];
+const CACHE_ANNUAIRE = 'annuaire-finess-1';
+const VALIDITE_ANNUAIRE = 7 * 24 * 3600 * 1000; // liste rechargée au bout de 7 jours
+const MAX_FINESS = 30;
+
+let annuaire = null;           // { dep, fiches } du département affiché
+let annuaireEnCours = null;    // numéro du département en cours de chargement
+
+// Minuscules, sans accents ni ponctuation
+function simplifier(texte) {
+    return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Lit un CSV (virgules, guillemets) et renvoie un tableau de lignes
+function lireCSV(texte) {
+    const lignes = [];
+    let ligne = [], champ = '', guillemets = false;
+    for (let i = 0; i < texte.length; i++) {
+        const c = texte[i];
+        if (guillemets) {
+            if (c !== '"') champ += c;
+            else if (texte[i + 1] === '"') { champ += '"'; i++; }
+            else guillemets = false;
+        } else if (c === '"') guillemets = true;
+        else if (c === ',') { ligne.push(champ); champ = ''; }
+        else if (c === '\n') { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; }
+        else if (c !== '\r') champ += c;
+    }
+    if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+    return lignes;
+}
+
+/**
+ * Transforme les lignes de l'annuaire en fiches { nom, info, lieu, finess, adresse } sans doublon :
+ * une par établissement ayant un FINESS, une par médecin et par lieu d'exercice
+ */
+function creerFiches(csv) {
+    const [entete, ...lignes] = lireCSV(csv.replace(/^\uFEFF/, ''));
+    const index = COLONNES_ANNUAIRE.map(nom => (entete || []).indexOf(nom));
+    if (index.includes(-1)) throw new Error("Colonnes de l'annuaire modifiées");
+
+    const etablissements = new Map();
+    const medecins = new Map();
+    for (const ligne of lignes) {
+        const [nom, prenom, specialite, finess, structure, num, typeVoie, voie, cp, commune] =
+            index.map(i => (ligne[i] || '').trim());
+        const adresse = [[num, typeVoie, voie].filter(Boolean).join(' '), `${cp} ${commune}`.trim()]
+            .filter(Boolean).join(', ');
+
+        if (finess && !etablissements.has(finess)) {
+            etablissements.set(finess, { nom: structure || 'Établissement sans nom', info: '', lieu: '', finess, adresse });
+        }
+        const cle = [nom, prenom, finess, structure, adresse].join('|');
+        const fiche = medecins.get(cle);
+        if (!fiche) {
+            medecins.set(cle, { nom: `Dr ${nom} ${prenom}`, info: specialite, lieu: structure, finess, adresse });
+        } else if (specialite && !fiche.info.split(', ').includes(specialite)) {
+            fiche.info += (fiche.info && ', ') + specialite;
+        }
+    }
+    const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr');
+    const fiches = [...[...etablissements.values()].sort(parNom), ...[...medecins.values()].sort(parNom)];
+    fiches.forEach(f => { f.cle = ' ' + simplifier([f.nom, f.lieu, f.finess, f.adresse].join(' ')); });
+    return fiches;
+}
+
+/**
+ * Télécharge les médecins d'un département, ou reprend la copie gardée sur l'appareil
+ */
+async function telechargerAnnuaire(dep) {
+    const adresse = `${URL_ANNUAIRE}?` + [
+        ['Code profession__exact', '10'], // 10 = médecin
+        ['Code postal (coord. structure)__greater', dep],
+        ['Code postal (coord. structure)__strictly_less', String(Number(dep) + 1).padStart(2, '0')],
+        ['columns', COLONNES_ANNUAIRE.join(',')]
+    ].map(([cle, valeur]) => `${encodeURIComponent(cle)}=${encodeURIComponent(valeur)}`).join('&');
+
+    let cache = null, copie = null;
+    try {
+        cache = await caches.open(CACHE_ANNUAIRE);
+        copie = await cache.match(adresse);
+    } catch (_) { /* pas de copie possible (navigation privée) */ }
+    if (copie && Date.now() - Number(copie.headers.get('X-Date')) < VALIDITE_ANNUAIRE) return creerFiches(await copie.text());
+
+    try {
+        const reponse = await fetch(adresse, { signal: AbortSignal.timeout?.(60000) });
+        if (!reponse.ok) throw new Error(`Erreur ${reponse.status}`);
+        const csv = await reponse.text();
+        const fiches = creerFiches(csv);
+        if (!fiches.length) throw new Error('Annuaire vide');
+        try {
+            await cache?.put(adresse, new Response(csv, { headers: { 'X-Date': String(Date.now()) } }));
+        } catch (_) { /* plus de place : la liste reste valable pour cette visite */ }
+        return fiches;
+    } catch (erreur) {
+        if (copie) return creerFiches(await copie.text()); // sans réseau : ancienne copie
+        throw erreur;
+    }
+}
+
+/**
+ * Charge si besoin l'annuaire du département choisi, puis affiche la recherche
+ */
+async function preparerAnnuaire() {
+    const dep = departement;
+    if (annuaire?.dep === dep || annuaireEnCours === dep) return chercherFiness();
+    annuaireEnCours = dep;
+    chercherFiness();
+    let echec = false;
+    try {
+        const fiches = await telechargerAnnuaire(dep);
+        if (dep === departement) annuaire = { dep, fiches };
+    } catch (erreur) {
+        console.warn('Annuaire indisponible', erreur);
+        echec = true;
+    }
+    if (annuaireEnCours === dep) annuaireEnCours = null;
+    if (dep === departement) chercherFiness(echec);
+}
+
+function chercherFiness(echec = false) {
+    const message = document.getElementById('messageFiness');
+    const zone = document.getElementById('resultatsFiness');
+    zone.textContent = '';
+    if (annuaire?.dep !== departement) {
+        message.textContent = echec ? 'Annuaire indisponible. ' : 'Chargement de l\'annuaire...';
+        if (echec) {
+            const bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.className = 'pale';
+            bouton.textContent = 'Réessayer';
+            bouton.onclick = preparerAnnuaire;
+            zone.appendChild(bouton);
+        }
+        return;
+    }
+
+    const saisie = simplifier(document.getElementById('rechercheFiness').value);
+    if (saisie.length < 2) {
+        message.textContent = '';
+        return;
+    }
+    // Chaque mot saisi doit être le début d'un mot de la fiche ; les noms passent avant les adresses
+    const mots = saisie.split(' ').filter(m => !['dr', 'docteur', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd'].includes(m));
+    if (!mots.length) mots.push(saisie);
+    const contient = (texte) => mots.every(mot => texte.includes(' ' + mot));
+    const trouves = annuaire.fiches.filter(f => contient(f.cle));
+    const parNom = trouves.filter(f => contient(' ' + simplifier(f.nom)));
+    const fiches = [...parNom, ...trouves.filter(f => !parNom.includes(f))];
+
+    message.textContent = !fiches.length ? 'Aucun résultat dans ce département.'
+        : fiches.length > MAX_FINESS ? `${fiches.length} résultats, les ${MAX_FINESS} premiers sont affichés : précisez.` : '';
+    fiches.slice(0, MAX_FINESS).forEach(f => zone.appendChild(creerCarteFiness(f)));
+}
+
+function creerCarteFiness(fiche) {
+    const carte = document.createElement('div');
+    carte.className = 'carte-finess';
+    const ajouter = (classe, texte) => {
+        if (!texte) return;
+        const p = document.createElement('p');
+        p.className = classe;
+        p.textContent = texte;
+        carte.appendChild(p);
+    };
+    ajouter('finess-nom', fiche.nom);
+    ajouter('finess-info', fiche.info);
+    if (fiche.finess) {
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'finess-numero';
+        bouton.title = 'Copier le FINESS';
+        const libelle = `FINESS ${fiche.finess}`;
+        bouton.textContent = libelle;
+        bouton.onclick = async () => {
+            bouton.textContent = await copierTexte(fiche.finess) ? 'Copié ✓' : libelle;
+            setTimeout(() => { bouton.textContent = libelle; }, 1500);
+        };
+        carte.appendChild(bouton);
+    } else {
+        ajouter('finess-absent', 'Pas de FINESS dans l\'annuaire');
+    }
+    ajouter('finess-lieu', fiche.lieu);
+    ajouter('finess-adresse', fiche.adresse);
+    return carte;
+}
+
+document.getElementById('rechercheFiness').addEventListener('input', () => chercherFiness());
+document.getElementById('rechercheFiness').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } // ferme le clavier du téléphone
 });
 
 
