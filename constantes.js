@@ -21,6 +21,18 @@ const TAP_NATIONAL = {
 };
 
 const DEPARTEMENTS = {
+    '16': {
+        nom: 'Charente',
+        tarifKmCPAM: 1.12,
+        priseChargeTAXI: 3.25,      // arrêté préfectoral 16-2026-01-26-00001 du 26/01/2026
+        tarifA: 1.15,
+        tarifB: 1.62,
+        tarifC: 2.30,
+        tarifD: 3.24,
+        heureAttente: 22.44,
+        heureAttenteNuit: 22.44,
+        nuitTaxi: '19 h à 7 h'
+    },
     '17': {
         nom: 'Charente-Maritime',
         tarifKmCPAM: 1.10,          // tarif TAP du km (annexe 2 de la convention)
@@ -33,6 +45,18 @@ const DEPARTEMENTS = {
         heureAttenteNuit: 33.66,
         nuitTaxi: '19 h à 7 h'      // facultatif : rappel affiché sous « Tarif nuit »
     },
+    '33': {
+        nom: 'Gironde',
+        tarifKmCPAM: 1.07,
+        priseChargeTAXI: 2.83,      // arrêté préfectoral DDPP/PEC-CCRF/2026-0035 du 27/01/2026
+        tarifA: 1.08,
+        tarifB: 1.62,
+        tarifC: 2.16,
+        tarifD: 3.24,
+        heureAttente: 41.84,
+        heureAttenteNuit: 41.84,
+        nuitTaxi: '19 h à 7 h'
+    },
     '79': {
         nom: 'Deux-Sèvres',
         tarifKmCPAM: 1.08,
@@ -43,7 +67,32 @@ const DEPARTEMENTS = {
         tarifD: 3.32,
         heureAttente: 30.50,
         heureAttenteNuit: 30.50,
+        nuitTaxi: '19 h à 7 h',
         carteCPTS: 'CPTS79.pdf'     // facultatif : sans carte, le bouton CPTS est masqué
+    },
+    '85': {
+        nom: 'Vendée',
+        tarifKmCPAM: 1.07,
+        priseChargeTAXI: 2.96,      // arrêté préfectoral DDPP-26-0033 du 11/02/2026
+        tarifA: 1.10,
+        tarifB: 1.65,
+        tarifC: 2.20,
+        tarifD: 3.30,
+        heureAttente: 29.64,
+        heureAttenteNuit: 29.64,
+        nuitTaxi: '19 h à 7 h'
+    },
+    '86': {
+        nom: 'Vienne',
+        tarifKmCPAM: 1.11,
+        priseChargeTAXI: 2.90,      // arrêté préfectoral 2026-DCL-BER-020 du 23/01/2026
+        tarifA: 1.13,
+        tarifB: 1.62,
+        tarifC: 2.26,
+        tarifD: 3.24,
+        heureAttente: 26.70,
+        heureAttenteNuit: 36.10,
+        nuitTaxi: '19 h à 7 h'
     }
 };
 
