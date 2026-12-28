@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="icone-180.png">
     <meta name="theme-color" content="#ffcc00">
     <meta name="apple-mobile-web-app-title" content="TAPimètre">
-    <link rel="stylesheet" href="style.css?v=3.7.4">
+    <link rel="stylesheet" href="style.css?v=3.8.1">
 </head>
 
 <body>
@@ -57,6 +57,12 @@
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
 				<path d="M3 6h12v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path><line x1="6" y1="10" x2="12" y2="10"></line><path d="M11 2h-4v4h4V2z"></path>
 				<path d="M15 10c1 0 2 .5 2 1.5V18a2 2 0 0 1-4 0v-1"></path><path d="M19 12l2-2-1-1-2 2"></path>
+			</svg>
+		</div>
+
+		<div class="tab onglet-medical" onclick="openTab('tab_finess', event)" title="FINESS" aria-label="Recherche de FINESS">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
+				<path d="M5 3H4a1 1 0 0 0-1 1v5a5 5 0 0 0 10 0V4a1 1 0 0 0-1-1h-1"></path><path d="M8 14v2a5 5 0 0 0 10 0v-3"></path><circle cx="18" cy="10.5" r="2.5"></circle>
 			</svg>
 		</div>
 
@@ -233,11 +239,19 @@
 
         </div>
 
+        <div id="tab_finess" class="tab-content">
+            <p class="section-title">✥ Recherche de FINESS (<span class="num-dep">79</span>) ✥</p>
+            <label for="rechercheFiness">Médecin ou établissement</label>
+            <input type="search" id="rechercheFiness" placeholder="Ex : Dupont, hôpital Niort" autocomplete="off">
+            <p id="messageFiness" aria-live="polite"></p>
+            <div id="resultatsFiness"></div>
+        </div>
+
 <button type="button" id="boutonInstaller" class="pale" hidden>Installer l'application</button>
 
 <div class="footer-bar">
 	<div class="convention">Convention 01112025</div>
-	<div class="version">v3.7.4</div>
+	<div class="version">v3.8.1</div>
 	<div class="copyright">© 2026 Taxi des Halles, Niort</div>
 </div>
 
@@ -245,7 +259,7 @@
     </form>
 	
 	<!-- Laisser les appels aux javascripts en bas du code HTML ! -->
-    <script src="constantes.js?v=3.7.4"></script>
-    <script src="script.js?v=3.7.4"></script>
+    <script src="constantes.js?v=3.8.1"></script>
+    <script src="script.js?v=3.8.1"></script>
 </body>
 </html>

@@ -777,3 +777,38 @@ i.metro { background: #eb6834; }
         font-size: 10.5px;
     }
 }
+
+/* Recherche de FINESS */
+.tab.onglet-medical { background: #c9f0d8; border-color: #8fd3ab; color: #00803e; }
+.tab.onglet-medical:hover { background: #b5e8c9; color: #00803e; }
+.tab.onglet-medical.active {
+    background: #00803e !important;
+    color: #fff !important;
+    border-color: #00803e !important;
+    box-shadow: none;
+}
+#rechercheFiness { max-width: none; }
+#messageFiness { min-height: 1.3em; margin: 10px 0; font-size: 14px; color: #555; }
+.carte-finess {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-left: 4px solid #ffcc00;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.carte-finess p { margin: 2px 0; }
+.carte-finess .finess-nom { font-weight: bold; font-size: 15px; }
+.carte-finess .finess-info, .carte-finess .finess-absent { color: #666; font-size: 13px; }
+.carte-finess .finess-numero {
+    width: auto;
+    margin: 6px 0;
+    padding: 6px 12px;
+    background: #111;
+    color: #ffcc00;
+    border: none;
+    border-radius: 6px;
+    box-shadow: none;
+    font-size: 15px;
+}
