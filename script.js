@@ -132,6 +132,7 @@ function calculerTarif(passager) {
     const priseChargeTAXI = parseFloat(document.getElementById('priseChargeTAXI').value);
     const priseChargeCPAM = parseFloat(document.getElementById('priseChargeCPAM').value);
     const suppAireMetro = parseFloat(document.getElementById('suppAireMetro').value);
+    const suppCourteDistance = parseFloat(document.getElementById('suppCourteDistance').value);
     const majo50etPlus = parseFloat(document.getElementById('majo50etPlus').value);
     const majoMoins50 = parseFloat(document.getElementById('majoMoins50').value);
 
@@ -194,6 +195,13 @@ function calculerTarif(passager) {
 		}
     }
 
+    // Supplément courte distance : pour chaque trajet de moins de 10 km, non cumulable avec
+    // l'aire métropolitaine. Ajouté après la nuit, car il n'est pas majoré de 50 %.
+    const courteDistance = distance < 10 && !aireMetro
+        ? suppCourteDistance * (dureeAttente > 0 ? 2 : 1)
+        : 0;
+    totalCPAM += courteDistance;
+
     /* DÉTAIL : lignes affichées sous le résultat. Leur somme est égale aux totaux ci-dessus. */
     const consult = dureeAttente > 0;
     const demiNuit = consult && tarifNuitDemi && !tarifNuit;
@@ -229,6 +237,8 @@ function calculerTarif(passager) {
         const horsNuit = lignesCPAM.reduce((somme, l) => somme + l[1], 0);
         lignesCPAM.push([`Majoration nuit +50 %${demiNuit ? ' (1 trajet sur 2)' : ''}`, horsNuit * (demiNuit ? 0.25 : 0.5)]);
     }
+
+    if (courteDistance) lignesCPAM.push([`${fois}Supplément moins de 10 km`, courteDistance]);
 
     return { totalTaxi, totalCPAM, textType, lignesTaxi, lignesCPAM };
 }

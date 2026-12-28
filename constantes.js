@@ -13,6 +13,7 @@
 const TAP_NATIONAL = {
     priseChargeCPAM: 13,    // forfait, 4 premiers km inclus
     suppAireMetro: 15,
+    suppCourteDistance: 2,  // par trajet de moins de 10 km, depuis le 01/08/2026, sauf aire métropolitaine
     majoMoins50: 1.25,      // hospitalisation, moins de 50 km
     majo50etPlus: 1.50,     // hospitalisation, 50 km et plus
     abatt2pass: 0.23,
