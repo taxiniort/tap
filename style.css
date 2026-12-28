@@ -413,31 +413,13 @@ button.pale:hover {
     box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
-#topBannerForm .scrolling-text {
-    display: inline-block;
-    white-space: nowrap;
-    transform: translateX(100%);
-    animation: scrollBannerForm 20s linear infinite;
-    font-weight: bold;
-    font-size: 13px;
-}
-
-#topBannerForm .scrolling-text a {
-    color: #111;
-    text-decoration: underline;
-}
-
-@keyframes scrollBannerForm {
-    0% { transform: translateX(60%); }
-    100% { transform: translateX(-100%); }
-}
-
-
 /* Alignement de la zone département */
 .zone-dep {
     display: flex;
     align-items: center;
     gap: 10px;
+    box-sizing: border-box;
+    padding: 0 10px;
     width: 100%; /* Pour permettre au compteur de se caler à droite */
 }
 
@@ -468,16 +450,30 @@ button.pale:hover {
 }
 
 #deptInput {
-    width: 60px;
-    padding: 2px 0;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 210px;
+    margin: 0;
+    padding: 2px 6px;
     height: 25px;
     border-radius: 6px;
     border: 2px solid #FFD700;
     background: #fff;
-    text-align: center;
     font-weight: bold;
     font-size: 13px;
     box-sizing: border-box;
+}
+
+#noteNuit,
+#noteGraph {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #555;
+}
+
+#noteNuit:empty {
+    display: none;
 }
 
 .results-list { max-height: 400px; overflow-y: auto; }

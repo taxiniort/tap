@@ -4,28 +4,8 @@
 
 // Attend que le HTML soit totalement chargé avant d'exécuter le script
 window.addEventListener('DOMContentLoaded', () => {
-    // Remplissage automatique des Tarifs Taxi dans le formulaire depuis l'objet CONSTANTES
-    document.getElementById('tarifA').value = CONSTANTES.taxi.tarifA;
-    document.getElementById('tarifB').value = CONSTANTES.taxi.tarifB;
-    document.getElementById('tarifC').value = CONSTANTES.taxi.tarifC;
-    document.getElementById('tarifD').value = CONSTANTES.taxi.tarifD;
-    document.getElementById('heureAttente').value = CONSTANTES.taxi.heureAttente;
-    document.getElementById('priseChargeTAXI').value = CONSTANTES.taxi.priseChargeTAXI;
-
-    // Remplissage automatique des Tarifs CPAM depuis l'objet CONSTANTES
-    document.getElementById('tarifKmCPAM').value = CONSTANTES.cpam.tarifKmCPAM;
-    document.getElementById('priseChargeCPAM').value = CONSTANTES.cpam.priseChargeCPAM;
-    document.getElementById('suppAireMetro').value = CONSTANTES.cpam.suppAireMetro;
-    document.getElementById('majoMoins50').value = CONSTANTES.cpam.majoMoins50;
-    document.getElementById('majo50etPlus').value = CONSTANTES.cpam.majo50etPlus;
-
-    // Remplissage automatique des taux d'Abattements pour le Transport Partagé
-    document.getElementById('abatt2pass').value = CONSTANTES.cpam.abatt2pass;
-    document.getElementById('abatt3pass').value = CONSTANTES.cpam.abatt3pass;
-    document.getElementById('abatt4pass').value = CONSTANTES.cpam.abatt4pass;
-
-    // Reprend les tarifs personnalisés sur cet appareil, puis surveille les modifications
-    restaurerTarifs();
+    // Affiche le dernier département choisi, avec ses tarifs, puis surveille les modifications
+    initialiserDepartements();
     document.getElementById('tab_params').addEventListener('change', enregistrerTarifs);
 });
 
@@ -33,8 +13,24 @@ window.addEventListener('DOMContentLoaded', () => {
    TARIFS PERSONNALISÉS (conservés sur l'appareil)
    ========================================================================== */
 
-const CLE_TARIFS = 'tap_tarifs';
-const TARIFS_OFFICIELS = { ...CONSTANTES.taxi, ...CONSTANTES.cpam };
+// Champs de l'onglet Paramètres : même nom dans constantes.js et dans index.html
+const CHAMPS_TARIFS = ['tarifA', 'tarifB', 'tarifC', 'tarifD', 'heureAttente', 'heureAttenteNuit', 'priseChargeTAXI',
+    'tarifKmCPAM', ...Object.keys(TAP_NATIONAL)];
+
+let departement = DEPARTEMENT_PAR_DEFAUT;
+
+// Tarifs officiels du département choisi
+function tarifsOfficiels() {
+    const dep = DEPARTEMENTS[departement];
+    const tarifs = { ...TAP_NATIONAL, ...dep };
+    tarifs.heureAttenteNuit ??= dep.heureAttente; // sans tarif de nuit : même tarif que le jour
+    return Object.fromEntries(CHAMPS_TARIFS.map(id => [id, tarifs[id]]));
+}
+
+// Chaque département garde ses propres tarifs personnalisés
+function cleTarifs() {
+    return departement === '79' ? 'tap_tarifs' : `tap_tarifs_${departement}`;
+}
 
 /**
  * Enregistre uniquement les tarifs différents de constantes.js, avec la valeur officielle
@@ -42,25 +38,33 @@ const TARIFS_OFFICIELS = { ...CONSTANTES.taxi, ...CONSTANTES.cpam };
  */
 function enregistrerTarifs() {
     const perso = {};
-    for (const [id, officiel] of Object.entries(TARIFS_OFFICIELS)) {
+    for (const [id, officiel] of Object.entries(tarifsOfficiels())) {
         const valeur = parseFloat(document.getElementById(id).value);
         if (valeur >= 0 && valeur !== officiel) perso[id] = { valeur, officiel };
     }
     try {
-        localStorage.setItem(CLE_TARIFS, JSON.stringify(perso));
+        localStorage.setItem(cleTarifs(), JSON.stringify(perso));
     } catch (_) { /* stockage indisponible (navigation privée) : tarifs valables pour cette visite */ }
     majMessageTarifs(Object.keys(perso).length);
 }
 
+/**
+ * Remplit l'onglet Paramètres : tarifs officiels du département, puis tarifs personnalisés
+ */
 function restaurerTarifs() {
+    const officiels = tarifsOfficiels();
+    for (const [id, officiel] of Object.entries(officiels)) {
+        document.getElementById(id).value = officiel;
+    }
+
     let perso = null;
     try {
-        perso = JSON.parse(localStorage.getItem(CLE_TARIFS));
+        perso = JSON.parse(localStorage.getItem(cleTarifs()));
     } catch (_) { /* rien d'exploitable */ }
 
     let nb = 0;
     for (const [id, tarif] of Object.entries(perso || {})) {
-        if (tarif && tarif.officiel === TARIFS_OFFICIELS[id] && tarif.valeur >= 0) {
+        if (tarif && id in officiels && tarif.officiel === officiels[id] && tarif.valeur >= 0) {
             document.getElementById(id).value = tarif.valeur;
             nb++;
         }
@@ -72,7 +76,7 @@ function restaurerTarifs() {
  * Remet les tarifs officiels de constantes.js
  */
 function retablirTarifs() {
-    for (const [id, officiel] of Object.entries(TARIFS_OFFICIELS)) {
+    for (const [id, officiel] of Object.entries(tarifsOfficiels())) {
         document.getElementById(id).value = officiel;
     }
     enregistrerTarifs();
@@ -125,7 +129,6 @@ function calculerTarif(passager) {
     const tarifC = parseFloat(document.getElementById('tarifC').value);
     const tarifD = parseFloat(document.getElementById('tarifD').value);
     const tarifKmCPAM = parseFloat(document.getElementById('tarifKmCPAM').value);
-    const tarifMinute = parseFloat(document.getElementById('heureAttente').value) / 60; // Conversion tarif horaire en tarif minute
     const priseChargeTAXI = parseFloat(document.getElementById('priseChargeTAXI').value);
     const priseChargeCPAM = parseFloat(document.getElementById('priseChargeCPAM').value);
     const suppAireMetro = parseFloat(document.getElementById('suppAireMetro').value);
@@ -136,6 +139,8 @@ function calculerTarif(passager) {
     const distance = Math.abs(parseFloat(passager.distance)) || 0;
     const dureeAttente = Math.abs(parseFloat(passager.dureeAttente)) || 0;
     const tarifNuit = passager.tarifNuit || false;
+    // Attente : tarif de nuit si toute la course est de nuit. Conversion tarif horaire en tarif minute
+    const tarifMinute = parseFloat(document.getElementById(tarifNuit ? 'heureAttenteNuit' : 'heureAttente').value) / 60;
 	const tarifNuitDemi = passager.tarifNuitDemi || false;
     const aireMetro = passager.aireMetro || false;
 
@@ -367,7 +372,7 @@ function afficherTarifUnPassager() {
         ${htmlDetail(resultats)}
     `;
     ajouterBoutonsPartage(resultsContainer,
-        `${labelType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km\n\n${texteDetail(resultats)}`
+        `${labelType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km (dép. ${departement})\n\n${texteDetail(resultats)}`
         + (remise >= 0 ? `\n\nRemise effective : ${texteRemise}` : ''));
 }
 
@@ -492,7 +497,7 @@ function afficherTarifNPassagers() {
         totalCPAM *= (1 - reduction);
         resultats.totalCPAM = totalCPAM;
         totalTAP += totalCPAM;
-        textes.push(`Passager ${i} : ${resultats.textType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km\n${texteDetail(resultats)}`);
+        textes.push(`Passager ${i} : ${resultats.textType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km (dép. ${departement})\n${texteDetail(resultats)}`);
 
         // Création de la ligne de résultat pour le passager concerné
         const result = document.createElement('div');
@@ -592,32 +597,60 @@ function majTypeAffichage(type) {
    GESTION DU CHAMP DÉPARTEMENT
    ========================================================================== */
 
-const deptInput = document.getElementById("deptInput");
+const CLE_DEPARTEMENT = 'tap_departement';
 
-// Efface "79" quand on clique pour faciliter la saisie d'un autre département
-deptInput.addEventListener("focus", () => {
-    if(deptInput.value === "79") deptInput.value = "";
-});
+/**
+ * Remplit la liste à partir de constantes.js et reprend le dernier département choisi
+ */
+function initialiserDepartements() {
+    const liste = document.getElementById('deptInput');
+    Object.keys(DEPARTEMENTS).sort().forEach(numero => {
+        liste.add(new Option(`${numero} - ${DEPARTEMENTS[numero].nom}`, numero));
+    });
 
-// Remet "79" par défaut si le champ est laissé vide en sortant
-deptInput.addEventListener("blur", () => {
-    if(deptInput.value.trim() === "") deptInput.value = "79";
-});
+    let choix = null;
+    try {
+        choix = localStorage.getItem(CLE_DEPARTEMENT);
+    } catch (_) { /* stockage indisponible */ }
+    choisirDepartement(Object.hasOwn(DEPARTEMENTS, choix) ? choix : DEPARTEMENT_PAR_DEFAUT);
 
-// Création d'un petit message d'alerte sous le champ département
-let messageDiv = document.createElement('div');
-messageDiv.id = 'deptMessage';
-messageDiv.style.cssText = 'color:red; font-size:12px; margin-top:4px;';
-deptInput.parentNode.appendChild(messageDiv);
+    liste.addEventListener('change', () => {
+        choisirDepartement(liste.value);
+        try {
+            localStorage.setItem(CLE_DEPARTEMENT, departement);
+        } catch (_) { /* choix valable pour cette visite */ }
+    });
+}
 
-// Affiche un avertissement si le département n'est pas le 79 (car les tarifs diffèrent)
-deptInput.addEventListener('blur', function() {
-    const value = deptInput.value.trim();
-    messageDiv.textContent = (value !== '79' && value !== "") ? `Dép. ${value} non pris en charge.` : '';
-});
+/**
+ * Charge les tarifs d'un département et adapte la page
+ */
+function choisirDepartement(numero) {
+    departement = numero;
+    const dep = DEPARTEMENTS[numero];
+    document.getElementById('deptInput').value = numero;
+    restaurerTarifs();
 
+    document.querySelectorAll('.num-dep').forEach(el => { el.textContent = numero; });
+    document.querySelectorAll('.bouton-cpts').forEach(el => { el.style.display = dep.carteCPTS ? '' : 'none'; });
+    document.getElementById('noteNuit').textContent = dep.nuitTaxi
+        ? `Nuit dans le ${numero} : taxi de ${dep.nuitTaxi}, TAP de 20 h à 8 h.` : '';
+    // Les deux graphiques sont des images établies avec les tarifs du 79
+    document.getElementById('noteGraph').hidden = numero === '79';
 
+    // Les résultats affichés correspondaient à l'ancien département
+    document.getElementById('resultsPartage').innerHTML = '';
+    document.getElementById('resultsContainer').innerHTML = '';
+    document.querySelectorAll('.type-bande').forEach(el => {
+        el.textContent = '';
+        el.style.display = 'none';
+        el.classList.remove('consultation', 'hospitalisation');
+    });
+}
 
+function ouvrirCPTS() {
+    window.open(DEPARTEMENTS[departement].carteCPTS, '_blank');
+}
 
 /* ==========================================================================
    CARBURANT (LOGIQUE API)

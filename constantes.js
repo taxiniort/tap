@@ -1,23 +1,54 @@
-const CONSTANTES = {
-  taxi: {
-    tarifA: 1.13,
-    tarifB: 1.66,
-    tarifC: 2.26,
-    tarifD: 3.32,
-    heureAttente: 30.50,
-    priseChargeTAXI: 2.70
-  },
-  cpam: {
-    tarifKmCPAM: 1.08,
-    priseChargeCPAM: 13,
+/* ==========================================================================
+   TARIFS
+
+   Pour ajouter un département :
+     1. Recopiez un bloc de DEPARTEMENTS, accolades et virgule finale comprises.
+     2. Changez le numéro, le nom et les tarifs.
+     3. Enregistrez : il apparaît tout seul dans la liste du site.
+
+   Écrivez les décimales avec un point : 1.13 et non 1,13.
+   ========================================================================== */
+
+// Tarifs TAP identiques partout en France (convention du 01/11/2025)
+const TAP_NATIONAL = {
+    priseChargeCPAM: 13,    // forfait, 4 premiers km inclus
     suppAireMetro: 15,
-	majoMoins50 : 1.25,
-	majo50etPlus : 1.50,
-	abatt2pass : 0.23,
-	abatt3pass : 0.35,
-	abatt4pass : 0.37
-  }
+    majoMoins50: 1.25,      // hospitalisation, moins de 50 km
+    majo50etPlus: 1.50,     // hospitalisation, 50 km et plus
+    abatt2pass: 0.23,
+    abatt3pass: 0.35,
+    abatt4pass: 0.37
 };
+
+const DEPARTEMENTS = {
+    '17': {
+        nom: 'Charente-Maritime',
+        tarifKmCPAM: 1.10,          // tarif TAP du km (annexe 2 de la convention)
+        priseChargeTAXI: 2.70,      // arrêté préfectoral 2026-01-DDPP/CCRF du 12/01/2026
+        tarifA: 1.14,
+        tarifB: 1.61,
+        tarifC: 2.28,
+        tarifD: 3.22,
+        heureAttente: 28.14,
+        heureAttenteNuit: 33.66,
+        nuitTaxi: '19 h à 7 h'      // facultatif : rappel affiché sous « Tarif nuit »
+    },
+    '79': {
+        nom: 'Deux-Sèvres',
+        tarifKmCPAM: 1.08,
+        priseChargeTAXI: 2.70,
+        tarifA: 1.13,
+        tarifB: 1.66,
+        tarifC: 2.26,
+        tarifD: 3.32,
+        heureAttente: 30.50,
+        heureAttenteNuit: 30.50,
+        carteCPTS: 'CPTS79.pdf'     // facultatif : sans carte, le bouton CPTS est masqué
+    }
+};
+
+// Département affiché à la première visite
+const DEPARTEMENT_PAR_DEFAUT = '79';
 
 const LISTE_AIRE_METRO = [
     /* --- GRANDES AGGLOMÉRATIONS --- */

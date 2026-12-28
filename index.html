@@ -9,22 +9,19 @@
     <link rel="apple-touch-icon" href="icone-180.png">
     <meta name="theme-color" content="#ffcc00">
     <meta name="apple-mobile-web-app-title" content="Taxi TAP">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3.1.0">
 </head>
 
 <body>
-    <h1>Calculateur Taxi Vs TAP (79) 🚖</h1>
+    <h1>Calculateur Taxi Vs TAP (<span class="num-dep">79</span>) 🚖</h1>
 
     <form id="taxiForm">
 	
 		<div id="topBannerForm">
-			<div class="scrolling-text">
-				Si d’autres départements sont intéressés par cet outil, envoyez vos tarifs Taxi, CPAM et abattements par mail : <a href="mailto:taxiniort@pm.me">taxiniort@pm.me</a>
-			</div>
 			<div class="zone-dep">
 				<span class="label-dep">Votre département</span>
 				<span class="fleche-dep">➜</span>
-				<input id="deptInput" type="number" value="79">			
+				<select id="deptInput" aria-label="Votre département"></select>
 			</div>
 		</div>
 
@@ -60,7 +57,7 @@
 
             <div class="button-container">
                 <span class="pdf-icon2" onclick="ouvrirListe()" title="Ouvrir liste">Métro.</span>
-                <span class="pdf-icon2" onclick="window.open('CPTS79.pdf', '_blank')">CPTS</span>
+                <span class="pdf-icon2 bouton-cpts" onclick="ouvrirCPTS()">CPTS</span>
                 <span class="type-bande"></span>
             </div>
 
@@ -84,6 +81,7 @@
 				<input type="checkbox" id="tarifNuitDemi">
                 <label for="tarifNuitDemi">Tarif nuit 1 trajet sur 2 (Consult.)</label>
 			</div>
+            <p id="noteNuit"></p>
 			
             <button type="button" onclick="afficherTarifUnPassager()">Calculer le tarif</button>
 
@@ -99,7 +97,7 @@
 
             <div class="button-container">
                 <span class="pdf-icon2" onclick="ouvrirListe()" title="Ouvrir liste">Métro.</span>
-                <span class="pdf-icon2" onclick="window.open('CPTS79.pdf', '_blank')">CPTS</span>
+                <span class="pdf-icon2 bouton-cpts" onclick="ouvrirCPTS()">CPTS</span>
                 <span class="type-bande"></span>
             </div>
 
@@ -115,7 +113,7 @@
         </div>
 
         <div id="tab_params" class="tab-content">
-            <p class="section-title">✥ Paramètres tarif. CPAM (79) ✥</p>
+            <p class="section-title">✥ Paramètres tarif. CPAM (<span class="num-dep">79</span>) ✥</p>
 
             <label for="tarifKmCPAM">Tarif CPAM du kilomètre (€)</label>
             <input type="number" id="tarifKmCPAM" step="0.01">
@@ -141,7 +139,7 @@
             <label for="abatt4pass">Abattement 4 passagers et plus</label>
             <input type="number" id="abatt4pass" step="0.01">
 
-            <p class="section-title">✥ Paramètres tarif. Taxis (79) ✥</p>
+            <p class="section-title">✥ Paramètres tarif. Taxis (<span class="num-dep">79</span>) ✥</p>
 
             <label for="tarifA">Tarif A (€)</label>
             <input type="number" id="tarifA" step="0.01">
@@ -155,8 +153,11 @@
             <label for="tarifD">Tarif D (€)</label>
             <input type="number" id="tarifD" step="0.01">
 
-            <label for="heureAttente">Tarif heure d'attente (€)</label>
+            <label for="heureAttente">Tarif heure d'attente, jour (€)</label>
             <input type="number" id="heureAttente" step="0.01">
+
+            <label for="heureAttenteNuit">Tarif heure d'attente, nuit (€)</label>
+            <input type="number" id="heureAttenteNuit" step="0.01">
 
             <label for="priseChargeTAXI">Tarif de la prise en charge taxi (€)</label>
             <input type="number" id="priseChargeTAXI" step="0.01">
@@ -167,6 +168,7 @@
 
         <div id="tab_graph" class="tab-content">
             <div class="graph-container" style="text-align: center;">
+                <p id="noteGraph" hidden>⚠️ Ces graphiques sont établis avec les tarifs du 79.</p>
                 <h3>Remise Hospit. de jour</h3>
                 <img src="remise_hospit.png" alt="Graphique Tarifs" style="max-width: 100%; border-radius: 8px; border: 1px solid #ddd;">
 
@@ -223,7 +225,7 @@
 
 <div class="footer-bar">
 	<div class="convention">Convention 01112025</div>
-	<div class="version">v3.0.0</div>
+	<div class="version">v3.1.0</div>
 	<div class="copyright">© 2026 Taxi des Halles, <a href="https://taxiniort.fr" target="_blank" rel="noopener">taxiniort.fr</a></div>
 </div>
 
@@ -231,7 +233,7 @@
     </form>
 	
 	<!-- Laisser les appels aux javascripts en bas du code HTML ! -->
-    <script src="constantes.js"></script>
-    <script src="script.js"></script>
+    <script src="constantes.js?v=3.1.0"></script>
+    <script src="script.js?v=3.1.0"></script>
 </body>
 </html>
