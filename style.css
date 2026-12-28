@@ -465,12 +465,6 @@ button.pale:hover {
     box-sizing: border-box;
 }
 
-#noteGraph {
-    margin: 10px 0 0;
-    font-size: 13px;
-    color: #555;
-}
-
 .results-list { max-height: 400px; overflow-y: auto; }
 
 /* 1. Couleur Jaune Cab Éclairci pour les deux premiers onglets */
@@ -589,3 +583,75 @@ input[type="checkbox"]:disabled + label {
 #boutonInstaller[hidden] {
     display: none;
 }
+
+/* Graphiques */
+.graph-note {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #555;
+}
+
+.graph-legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 13px;
+}
+
+.graph-legende i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 3px;
+    vertical-align: -1px;
+}
+
+.graph-titre {
+    margin: 22px 0 8px;
+    font-size: 16px;
+}
+
+.graph-ligne {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+}
+
+.graph-km {
+    flex: 0 0 52px;
+    text-align: right;
+    font-size: 13px;
+    color: #555;
+}
+
+.graph-barres {
+    flex: 1;
+    border-left: 1px solid #bbb;
+}
+
+.graph-barre {
+    display: flex;
+    align-items: center;
+    height: 16px;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.graph-barre i {
+    height: 12px;
+    border-radius: 0 4px 4px 0;
+}
+
+.graph-barre span {
+    margin-left: 6px;
+    white-space: nowrap;
+}
+
+.graph-barre .sans-remise {
+    color: #666;
+}
+
+i.hors-metro { background: #2a78d6; }
+i.metro { background: #eb6834; }

@@ -3,7 +3,7 @@
    rien à modifier ici quand vous mettez à jour les autres fichiers.
    Si vous ajoutez un fichier au site, ajoutez-le à la liste ci-dessous. */
 
-const CACHE = 'tap-v1';
+const CACHE = 'tap-v2';
 const DELAI_RESEAU = 4000; // au-delà (réseau trop faible), on utilise la copie
 
 const FICHIERS = [
@@ -17,8 +17,6 @@ const FICHIERS = [
     'icone-180.png',
     'icone-192.png',
     'icone-512.png',
-    'remise_hospit.png',
-    'remise_consult.png',
     'CPTS79.pdf'
 ];
 

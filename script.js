@@ -104,6 +104,9 @@ function openTab(tabId, event) {
     document.getElementById(tabId).classList.add('active');
     if (event) event.currentTarget.classList.add('active');
 
+    // Les tarifs ont pu être modifiés depuis le dernier affichage
+    if (tabId === 'tab_graph') dessinerGraphiques();
+
     // Section commentée : Possibilité de réinitialiser les badges (Consult/Hospit) au changement d'onglet
     /* const bandes = document.querySelectorAll(".type-bande");
         bandes.forEach(b => {
@@ -643,8 +646,7 @@ function choisirDepartement(numero) {
 
     document.querySelectorAll('.num-dep').forEach(el => { el.textContent = numero; });
     document.querySelectorAll('.bouton-cpts').forEach(el => { el.style.display = dep.carteCPTS ? '' : 'none'; });
-    // Les deux graphiques sont des images établies avec les tarifs du 79
-    document.getElementById('noteGraph').hidden = numero === '79';
+    dessinerGraphiques();
 
     // Les résultats affichés correspondaient à l'ancien département
     document.getElementById('resultsPartage').innerHTML = '';
@@ -658,6 +660,49 @@ function choisirDepartement(numero) {
 
 function ouvrirCPTS() {
     window.open(DEPARTEMENTS[departement].carteCPTS, '_blank');
+}
+
+/* ==========================================================================
+   GRAPHIQUES (calculés avec les tarifs affichés dans l'onglet Paramètres)
+   ========================================================================== */
+
+const DISTANCES_GRAPH = [6, 10, 20, 30, 49, 50, 80, 150, 300]; // en km
+
+function dessinerGraphiques() {
+    const series = [['hors-metro', false], ['metro', true]];
+    const calculer = (dureeAttente) => DISTANCES_GRAPH.map(distance => ({
+        distance,
+        barres: series.map(([classe, aireMetro]) => {
+            const { totalTaxi, totalCPAM } = calculerTarif({ distance, dureeAttente, aireMetro });
+            return { classe, totalTaxi, totalCPAM, remise: 100 - totalCPAM / totalTaxi * 100 };
+        })
+    }));
+    const graphiques = [['graphHospit', calculer(0)], ['graphConsult', calculer(60)]];
+
+    // Même échelle pour les deux graphiques, pour pouvoir les comparer
+    const toutes = graphiques.flatMap(([, lignes]) => lignes.flatMap(l => l.barres.map(b => b.remise)));
+    const maximum = Math.max(10, ...toutes);
+
+    graphiques.forEach(([id, lignes]) => {
+        document.getElementById(id).innerHTML = lignes.map(({ distance, barres }) => `
+            <div class="graph-ligne">
+                <span class="graph-km">${distance} km</span>
+                <div class="graph-barres">${barres.map(htmlBarre).join('')}</div>
+            </div>`).join('');
+    });
+
+    function htmlBarre({ classe, totalTaxi, totalCPAM, remise }) {
+        const positive = remise >= 0.05;
+        const texte = positive
+            ? remise.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'
+            : 'pas de remise';
+        // 72 % de la largeur au plus : le reste est réservé à la valeur
+        return `
+            <div class="graph-barre" title="Taxi ${euros(totalTaxi)}, TAP ${euros(totalCPAM)}">
+                <i class="${classe}" style="width:${positive ? remise / maximum * 72 : 0}%"></i>
+                <span class="${positive ? '' : 'sans-remise'}">${texte}</span>
+            </div>`;
+    }
 }
 
 /* ==========================================================================
