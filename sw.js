@@ -3,7 +3,7 @@
    rien à modifier ici quand vous mettez à jour les autres fichiers.
    Si vous ajoutez un fichier au site, ajoutez-le à la liste ci-dessous. */
 
-const CACHE = 'tap-v2';
+const CACHE = 'tap-v3';
 const DELAI_RESEAU = 4000; // au-delà (réseau trop faible), on utilise la copie
 
 const FICHIERS = [
@@ -13,6 +13,7 @@ const FICHIERS = [
     'constantes.js',
     'script.js',
     'favicon.svg',
+    'DSEG14Classic-BoldItalic.woff2',
     'manifest.webmanifest',
     'icone-180.png',
     'icone-192.png',

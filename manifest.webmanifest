@@ -1,6 +1,6 @@
 {
-  "name": "Calculateur Taxi Vs TAP",
-  "short_name": "Taxi TAP",
+  "name": "TAPimètre",
+  "short_name": "TAPimètre",
   "description": "Comparer le tarif taxi et le tarif CPAM d'un transport de patient.",
   "lang": "fr",
   "id": "./",

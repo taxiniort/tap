@@ -657,6 +657,13 @@ i.hors-metro { background: #2a78d6; }
 i.metro { background: #eb6834; }
 
 /* En-tête : titre façon écran de taximètre et bouton de partage */
+/* Police DSEG, libre (voir DSEG-LICENSE.txt). Majuscules et chiffres, sans accents. */
+@font-face {
+    font-family: "DSEG14";
+    src: url("DSEG14Classic-BoldItalic.woff2") format("woff2");
+    font-display: swap;
+}
+
 #topBannerForm {
     padding-top: 10px;
 }
@@ -671,29 +678,41 @@ i.metro { background: #eb6834; }
 .titre-app {
     flex: 1;
     min-width: 0;
-    padding: 7px 4px;
-    background: #120800;
+    padding: 9px 4px 7px;
+    background: #140303;
     border: 5px solid #222;
     border-radius: 8px;
     text-align: center;
 }
 
 .titre-app h1 {
+    position: relative;
+    display: inline-block;
     margin: 0;
     background: none;
     -webkit-text-fill-color: currentColor;
-    color: #ff9d1e;
-    text-shadow: 0 0 7px #ff7a00;
-    font-family: ui-monospace, Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
-    font-size: 21px;
-    font-weight: bold;
-    line-height: 1.2;
-    letter-spacing: 1px;
+    color: #ff3b2f;
+    text-shadow: 0 0 7px #f00;
+    font-family: "DSEG14", monospace;
+    font-size: 22px;
+    font-weight: normal;
+    line-height: 1.1;
+    letter-spacing: 0;
+}
+
+/* Segments éteints en fond : un ~ par lettre du titre */
+.titre-app h1::before {
+    content: "~~~~~~~~~";
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: rgba(255, 59, 47, 0.15);
+    text-shadow: none;
 }
 
 .titre-app p {
-    margin: 2px 0 0;
-    color: #ffc46b;
+    margin: 6px 0 0;
+    color: #b3271e;
     font-size: 11.5px;
     font-weight: bold;
 }
@@ -752,7 +771,7 @@ i.metro { background: #eb6834; }
 
 @media (max-width: 385px) {
     .titre-app {
-        padding: 7px 0;
+        padding: 9px 0 7px;
     }
     .titre-app p {
         font-size: 10.5px;
