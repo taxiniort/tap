@@ -655,3 +655,106 @@ input[type="checkbox"]:disabled + label {
 
 i.hors-metro { background: #2a78d6; }
 i.metro { background: #eb6834; }
+
+/* En-tête : titre façon écran de taximètre et bouton de partage */
+#topBannerForm {
+    padding-top: 10px;
+}
+
+.entete-app {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 10px 8px;
+}
+
+.titre-app {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 4px;
+    background: #120800;
+    border: 5px solid #222;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.titre-app h1 {
+    margin: 0;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: #ff9d1e;
+    text-shadow: 0 0 7px #ff7a00;
+    font-family: ui-monospace, Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
+    font-size: 21px;
+    font-weight: bold;
+    line-height: 1.2;
+    letter-spacing: 1px;
+}
+
+.titre-app p {
+    margin: 2px 0 0;
+    color: #ffc46b;
+    font-size: 11.5px;
+    font-weight: bold;
+}
+
+#boutonPartagerApp,
+#boutonPartagerApp:hover {
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    background: #111;
+    color: #ffcc00;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    transform: none;
+}
+
+#boutonPartagerApp:hover {
+    background: #333;
+}
+
+#messagePartage {
+    margin: 0 10px 8px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+#messagePartage:empty {
+    display: none;
+}
+
+/* Sur téléphone, la place de la flèche sert au nom du département */
+@media (max-width: 480px) {
+    .fleche-dep {
+        display: none;
+    }
+    .zone-dep {
+        gap: 6px;
+    }
+    .label-dep {
+        width: min-content;
+        font-size: 12px;
+    }
+    #deptInput {
+        max-width: none;
+        padding: 2px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 385px) {
+    .titre-app {
+        padding: 7px 0;
+    }
+    .titre-app p {
+        font-size: 10.5px;
+    }
+}

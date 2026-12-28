@@ -4,20 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Calculateur Taxi Vs TAP</title>
+    <title>TAPimètre - Comparer les tarifs taxi et TAP</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icone-180.png">
     <meta name="theme-color" content="#ffcc00">
-    <meta name="apple-mobile-web-app-title" content="Taxi TAP">
-    <link rel="stylesheet" href="style.css?v=3.4.0">
+    <meta name="apple-mobile-web-app-title" content="TAPimètre">
+    <link rel="stylesheet" href="style.css?v=3.6.0">
 </head>
 
 <body>
-    <h1>Calculateur Taxi Vs TAP (<span class="num-dep">79</span>) 🚖</h1>
-
     <form id="taxiForm">
 	
 		<div id="topBannerForm">
+			<div class="entete-app">
+				<div class="titre-app">
+					<h1>TAPimètre</h1>
+					<p>Taxi ou TAP : comparez les tarifs</p>
+				</div>
+				<button type="button" id="boutonPartagerApp" aria-label="Partager l'application" title="Partager l'application">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+				</button>
+			</div>
+			<p id="messagePartage" aria-live="polite"></p>
 			<div class="zone-dep">
 				<span class="label-dep">Votre département</span>
 				<span class="fleche-dep">➜</span>
@@ -229,7 +237,7 @@
 
 <div class="footer-bar">
 	<div class="convention">Convention 01112025</div>
-	<div class="version">v3.4.0</div>
+	<div class="version">v3.6.0</div>
 	<div class="copyright">© 2026 Taxi des Halles, Niort</div>
 </div>
 
@@ -237,7 +245,7 @@
     </form>
 	
 	<!-- Laisser les appels aux javascripts en bas du code HTML ! -->
-    <script src="constantes.js?v=3.4.0"></script>
-    <script src="script.js?v=3.4.0"></script>
+    <script src="constantes.js?v=3.6.0"></script>
+    <script src="script.js?v=3.6.0"></script>
 </body>
 </html>

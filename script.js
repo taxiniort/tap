@@ -310,7 +310,7 @@ function ajouterBoutonsPartage(zone, texte) {
         partager.type = 'button';
         partager.className = 'pale';
         partager.textContent = 'Partager';
-        partager.onclick = () => navigator.share({ title: 'Calcul Taxi Vs TAP', text: texte }).catch(() => { /* partage annulé */ });
+        partager.onclick = () => navigator.share({ title: 'Calcul TAPimètre', text: texte }).catch(() => { /* partage annulé */ });
         div.appendChild(partager);
     }
     zone.appendChild(div);
@@ -1083,6 +1083,35 @@ inputAttente.addEventListener('input', gererEtatNuitDemi);
 
 // Exécute la fonction au chargement pour l'état initial
 window.addEventListener('DOMContentLoaded', gererEtatNuitDemi);
+
+
+/* ==========================================================================
+   PARTAGE DE L'APPLICATION
+   ========================================================================== */
+
+const ADRESSE_SITE = 'https://taxiniort.github.io/tap/';
+
+document.getElementById('boutonPartagerApp').addEventListener('click', async () => {
+    const message = document.getElementById('messagePartage');
+
+    // Menu de partage du téléphone (SMS, WhatsApp, mail...)
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: 'TAPimètre',
+                text: 'TAPimètre, pour comparer le tarif taxi et le tarif TAP :',
+                url: ADRESSE_SITE
+            });
+            return;
+        } catch (erreur) {
+            if (erreur.name === 'AbortError') return; // partage annulé
+        }
+    }
+
+    // Sinon (souvent sur ordinateur) : copie du lien
+    message.textContent = await copierTexte(ADRESSE_SITE) ? 'Lien du site copié ✓' : ADRESSE_SITE;
+    setTimeout(() => { message.textContent = ''; }, 3000);
+});
 
 
 /* ==========================================================================
