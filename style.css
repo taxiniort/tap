@@ -778,6 +778,16 @@ i.metro { background: #eb6834; }
     }
 }
 
+/* Téléphones : les titres restent sur une seule ligne */
+@media (max-width: 480px) {
+    .section-title {
+        margin-left: -12px;
+        margin-right: -12px;
+        font-size: min(1.3em, 3.9vw);
+        white-space: nowrap;
+    }
+}
+
 /* Recherche de FINESS */
 /* Téléphones étroits : TAP, Partagé et FINESS tiennent sur la même ligne */
 @media (max-width: 385px) { .tab { padding-left: 11px; padding-right: 11px; } }
