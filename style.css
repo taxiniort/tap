@@ -465,15 +465,10 @@ button.pale:hover {
     box-sizing: border-box;
 }
 
-#noteNuit,
 #noteGraph {
     margin: 10px 0 0;
     font-size: 13px;
     color: #555;
-}
-
-#noteNuit:empty {
-    display: none;
 }
 
 .results-list { max-height: 400px; overflow-y: auto; }

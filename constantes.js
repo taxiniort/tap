@@ -30,8 +30,7 @@ const DEPARTEMENTS = {
         tarifC: 2.30,
         tarifD: 3.24,
         heureAttente: 22.44,
-        heureAttenteNuit: 22.44,
-        nuitTaxi: '19 h à 7 h'
+        heureAttenteNuit: 22.44
     },
     '17': {
         nom: 'Charente-Maritime',
@@ -42,8 +41,7 @@ const DEPARTEMENTS = {
         tarifC: 2.28,
         tarifD: 3.22,
         heureAttente: 28.14,
-        heureAttenteNuit: 33.66,
-        nuitTaxi: '19 h à 7 h'      // facultatif : rappel affiché sous « Tarif nuit »
+        heureAttenteNuit: 33.66
     },
     '33': {
         nom: 'Gironde',
@@ -54,8 +52,7 @@ const DEPARTEMENTS = {
         tarifC: 2.16,
         tarifD: 3.24,
         heureAttente: 41.84,
-        heureAttenteNuit: 41.84,
-        nuitTaxi: '19 h à 7 h'
+        heureAttenteNuit: 41.84
     },
     '79': {
         nom: 'Deux-Sèvres',
@@ -67,7 +64,6 @@ const DEPARTEMENTS = {
         tarifD: 3.32,
         heureAttente: 30.50,
         heureAttenteNuit: 30.50,
-        nuitTaxi: '19 h à 7 h',
         carteCPTS: 'CPTS79.pdf'     // facultatif : sans carte, le bouton CPTS est masqué
     },
     '85': {
@@ -79,8 +75,7 @@ const DEPARTEMENTS = {
         tarifC: 2.20,
         tarifD: 3.30,
         heureAttente: 29.64,
-        heureAttenteNuit: 29.64,
-        nuitTaxi: '19 h à 7 h'
+        heureAttenteNuit: 29.64
     },
     '86': {
         nom: 'Vienne',
@@ -91,8 +86,7 @@ const DEPARTEMENTS = {
         tarifC: 2.26,
         tarifD: 3.24,
         heureAttente: 26.70,
-        heureAttenteNuit: 36.10,
-        nuitTaxi: '19 h à 7 h'
+        heureAttenteNuit: 36.10
     }
 };
 

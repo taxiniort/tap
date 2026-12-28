@@ -633,8 +633,6 @@ function choisirDepartement(numero) {
 
     document.querySelectorAll('.num-dep').forEach(el => { el.textContent = numero; });
     document.querySelectorAll('.bouton-cpts').forEach(el => { el.style.display = dep.carteCPTS ? '' : 'none'; });
-    document.getElementById('noteNuit').textContent = dep.nuitTaxi
-        ? `Nuit dans le ${numero} : taxi de ${dep.nuitTaxi}, TAP de 20 h à 8 h.` : '';
     // Les deux graphiques sont des images établies avec les tarifs du 79
     document.getElementById('noteGraph').hidden = numero === '79';
 
