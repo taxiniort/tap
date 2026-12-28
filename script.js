@@ -23,7 +23,66 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('abatt2pass').value = CONSTANTES.cpam.abatt2pass;
     document.getElementById('abatt3pass').value = CONSTANTES.cpam.abatt3pass;
     document.getElementById('abatt4pass').value = CONSTANTES.cpam.abatt4pass;
+
+    // Reprend les tarifs personnalisés sur cet appareil, puis surveille les modifications
+    restaurerTarifs();
+    document.getElementById('tab_params').addEventListener('change', enregistrerTarifs);
 });
+
+/* ==========================================================================
+   TARIFS PERSONNALISÉS (conservés sur l'appareil)
+   ========================================================================== */
+
+const CLE_TARIFS = 'tap_tarifs';
+const TARIFS_OFFICIELS = { ...CONSTANTES.taxi, ...CONSTANTES.cpam };
+
+/**
+ * Enregistre uniquement les tarifs différents de constantes.js, avec la valeur officielle
+ * du moment : si celle-ci change plus tard, le tarif personnalisé est abandonné.
+ */
+function enregistrerTarifs() {
+    const perso = {};
+    for (const [id, officiel] of Object.entries(TARIFS_OFFICIELS)) {
+        const valeur = parseFloat(document.getElementById(id).value);
+        if (valeur >= 0 && valeur !== officiel) perso[id] = { valeur, officiel };
+    }
+    try {
+        localStorage.setItem(CLE_TARIFS, JSON.stringify(perso));
+    } catch (_) { /* stockage indisponible (navigation privée) : tarifs valables pour cette visite */ }
+    majMessageTarifs(Object.keys(perso).length);
+}
+
+function restaurerTarifs() {
+    let perso = null;
+    try {
+        perso = JSON.parse(localStorage.getItem(CLE_TARIFS));
+    } catch (_) { /* rien d'exploitable */ }
+
+    let nb = 0;
+    for (const [id, tarif] of Object.entries(perso || {})) {
+        if (tarif && tarif.officiel === TARIFS_OFFICIELS[id] && tarif.valeur >= 0) {
+            document.getElementById(id).value = tarif.valeur;
+            nb++;
+        }
+    }
+    majMessageTarifs(nb);
+}
+
+/**
+ * Remet les tarifs officiels de constantes.js
+ */
+function retablirTarifs() {
+    for (const [id, officiel] of Object.entries(TARIFS_OFFICIELS)) {
+        document.getElementById(id).value = officiel;
+    }
+    enregistrerTarifs();
+}
+
+function majMessageTarifs(nb) {
+    document.getElementById('messageTarifs').textContent = nb
+        ? `⚠️ ${nb} tarif(s) personnalisé(s) sur cet appareil.`
+        : 'Tarifs officiels du site.';
+}
 
 /* ==========================================================================
    GESTION DES ONGLETS
@@ -97,10 +156,12 @@ function calculerTarif(passager) {
             : priseChargeTAXI + distance * tarifD;
 
         // En CPAM : Application de la majoration réglementaire (taux différent selon < ou > 50km)
+        // Les 4 premiers km sont inclus dans la prise en charge
+        const kmFactures = Math.max(0, distance - 4);
         if (distance < 50) {
-            totalCPAM = priseChargeCPAM + (distance - 4) * tarifKmCPAM * majoMoins50;
+            totalCPAM = priseChargeCPAM + kmFactures * tarifKmCPAM * majoMoins50;
         } else {
-            totalCPAM = priseChargeCPAM + (distance - 4) * tarifKmCPAM * majo50etPlus;
+            totalCPAM = priseChargeCPAM + kmFactures * tarifKmCPAM * majo50etPlus;
         }
         totalCPAM += suppGdeVille;
         totalCPAM *= (tarifNuit ? 1.5 : 1); // Majoration nuit CPAM (+50%)
@@ -128,7 +189,130 @@ function calculerTarif(passager) {
 		}
     }
 
-    return { totalTaxi, totalCPAM, textType };
+    /* DÉTAIL : lignes affichées sous le résultat. Leur somme est égale aux totaux ci-dessus. */
+    const consult = dureeAttente > 0;
+    const demiNuit = consult && tarifNuitDemi && !tarifNuit;
+    const nbTrajets = consult ? 2 : 1;
+    const fois = consult ? '2 × ' : '';
+    const kmFactures = Math.max(0, distance - 4);
+
+    const lignesTaxi = [['Prise en charge', priseChargeTAXI]];
+    if (!consult) {
+        const [lettre, prix] = tarifNuit ? ['D', tarifD] : ['C', tarifC];
+        lignesTaxi.push([`${nombre(distance)} km × ${euros(prix)} (tarif ${lettre})`, distance * prix]);
+    } else {
+        if (demiNuit) {
+            lignesTaxi.push([`${nombre(distance)} km × ${euros(tarifA)} (tarif A)`, distance * tarifA]);
+            lignesTaxi.push([`${nombre(distance)} km × ${euros(tarifB)} (tarif B)`, distance * tarifB]);
+        } else {
+            const [lettre, prix] = tarifNuit ? ['B', tarifB] : ['A', tarifA];
+            lignesTaxi.push([`2 × ${nombre(distance)} km × ${euros(prix)} (tarif ${lettre})`, 2 * distance * prix]);
+        }
+        lignesTaxi.push([`Attente ${nombre(dureeAttente)} min (${euros(tarifMinute * 60)}/h)`, dureeAttente * tarifMinute]);
+    }
+
+    const lignesCPAM = [[`${fois}Prise en charge (4 km inclus)`, nbTrajets * priseChargeCPAM]];
+    if (kmFactures > 0) {
+        lignesCPAM.push([`${fois}${nombre(kmFactures)} km × ${euros(tarifKmCPAM)}`, nbTrajets * kmFactures * tarifKmCPAM]);
+        if (!consult) {
+            const majo = distance < 50 ? majoMoins50 : majo50etPlus;
+            lignesCPAM.push([`Majoration km hospitalisation +${nombre((majo - 1) * 100)} %`, kmFactures * tarifKmCPAM * (majo - 1)]);
+        }
+    }
+    if (suppGdeVille) lignesCPAM.push([`${fois}Supplément aire métropolitaine`, nbTrajets * suppGdeVille]);
+    if (tarifNuit || demiNuit) {
+        const horsNuit = lignesCPAM.reduce((somme, l) => somme + l[1], 0);
+        lignesCPAM.push([`Majoration nuit +50 %${demiNuit ? ' (1 trajet sur 2)' : ''}`, horsNuit * (demiNuit ? 0.25 : 0.5)]);
+    }
+
+    return { totalTaxi, totalCPAM, textType, lignesTaxi, lignesCPAM };
+}
+
+/* ==========================================================================
+   DÉTAIL DU CALCUL, COPIE ET PARTAGE
+   ========================================================================== */
+
+// Nombre au format français, sans décimales inutiles : 12.50 → 12,5
+function nombre(n) {
+    return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+}
+
+// Montant au format français : 1234.5 → 1 234,50 €
+function euros(n) {
+    return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+/**
+ * Tableau dépliable "Détail du calcul" d'un passager
+ */
+function htmlDetail(res) {
+    const tableau = (titre, lignes, total) => `
+        <table>
+            <caption>${titre}</caption>
+            ${lignes.map(([libelle, montant]) => `<tr><td>${libelle}</td><td>${euros(montant)}</td></tr>`).join('')}
+            <tr class="total"><td>Total</td><td>${euros(total)}</td></tr>
+        </table>`;
+    return `
+        <details class="detail-calcul">
+            <summary>Détail du calcul</summary>
+            ${tableau('🚑 TAP', res.lignesCPAM, res.totalCPAM)}
+            ${tableau('🚖 TAXI', res.lignesTaxi, res.totalTaxi)}
+        </details>`;
+}
+
+/**
+ * Même détail, en texte simple pour la copie et le partage
+ */
+function texteDetail(res) {
+    const bloc = (titre, lignes, total) =>
+        [titre, ...lignes.map(([libelle, montant]) => `- ${libelle} : ${euros(montant)}`), `Total : ${euros(total)}`].join('\n');
+    return `${bloc('Tarif estimé TAP', res.lignesCPAM, res.totalCPAM)}\n\n${bloc('Tarif estimé TAXI', res.lignesTaxi, res.totalTaxi)}`;
+}
+
+/**
+ * Ajoute les boutons Copier et Partager à la fin d'une zone de résultats
+ */
+function ajouterBoutonsPartage(zone, texte) {
+    const div = document.createElement('div');
+    div.className = 'boutons-partage';
+
+    const copier = document.createElement('button');
+    copier.type = 'button';
+    copier.className = 'pale';
+    copier.textContent = 'Copier le détail';
+    copier.onclick = async () => {
+        copier.textContent = await copierTexte(texte) ? 'Copié ✓' : 'Copie impossible';
+        setTimeout(() => { copier.textContent = 'Copier le détail'; }, 2000);
+    };
+    div.appendChild(copier);
+
+    // Partage du téléphone (SMS, WhatsApp, mail...), absent de certains navigateurs d'ordinateur
+    if (navigator.share) {
+        const partager = document.createElement('button');
+        partager.type = 'button';
+        partager.className = 'pale';
+        partager.textContent = 'Partager';
+        partager.onclick = () => navigator.share({ title: 'Calcul Taxi Vs TAP', text: texte }).catch(() => { /* partage annulé */ });
+        div.appendChild(partager);
+    }
+    zone.appendChild(div);
+}
+
+async function copierTexte(texte) {
+    try {
+        await navigator.clipboard.writeText(texte);
+        return true;
+    } catch (_) {
+        // Repli pour les anciens navigateurs
+        const zone = document.createElement('textarea');
+        zone.value = texte;
+        zone.style.cssText = 'position:fixed; opacity:0;';
+        document.body.appendChild(zone);
+        zone.select();
+        const ok = document.execCommand('copy');
+        zone.remove();
+        return ok;
+    }
 }
 
 /* ==========================================================================
@@ -165,6 +349,7 @@ function afficherTarifUnPassager() {
     let totalCPAM = resultats.totalCPAM;
     // Calcul du pourcentage de remise par rapport au tarif Taxi standard
     const remise = 100 - (totalCPAM / totalTaxi * 100);
+    const texteRemise = remise.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
 
 	let labelType = resultats.textType;
 	//if (passager.tarifNuitDemi && !passager.tarifNuit) labelType += " (1/2 Nuit)";
@@ -172,31 +357,56 @@ function afficherTarifUnPassager() {
 
     // Affichage des montants formatés
     resultsContainer.innerHTML = `
-        <div id="resultTaxi" class="resultBox">🚖 Tarif estimé TAXI : ${totalTaxi.toFixed(2)} €</div>
-        <div id="resultCPAM" class="resultBox">🚑 Tarif estimé TAP : ${totalCPAM.toFixed(2)} €</div>
+        <div id="resultTaxi" class="resultBox">🚖 Tarif estimé TAXI : ${euros(totalTaxi)}</div>
+        <div id="resultCPAM" class="resultBox">🚑 Tarif estimé TAP : ${euros(totalCPAM)}</div>
         <div id="resultRemise" class="resultBox">
             ${remise >= 0 
-                ? `Remise effective : ${remise.toFixed(1)} %` 
+                ? `Remise effective : ${texteRemise}` 
                 : `Pas de remise, le tarif TAP est plus intéressant`}
         </div>
+        ${htmlDetail(resultats)}
     `;
+    ajouterBoutonsPartage(resultsContainer,
+        `${labelType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km\n\n${texteDetail(resultats)}`
+        + (remise >= 0 ? `\n\nRemise effective : ${texteRemise}` : ''));
 }
 
 /* ==========================================================================
    LOGIQUE DU TRANSPORT PARTAGÉ
    ========================================================================== */
 
+const MAX_PASSAGERS = 6; // Limite arbitraire pour éviter les abus d'affichage
+
+/**
+ * Lit le nombre de passagers ; renvoie 0 et affiche un message s'il est incorrect
+ */
+function lireNbPassagers() {
+    const nb = Number(document.getElementById('nbPassagers').value);
+    if (Number.isInteger(nb) && nb >= 1 && nb <= MAX_PASSAGERS) return nb;
+
+    document.getElementById('resultsPartage').innerHTML =
+        `<div class="passenger-result">Le nombre de passagers doit être compris entre 1 et ${MAX_PASSAGERS} ❗</div>`;
+    return 0;
+}
+
 /**
  * Génère dynamiquement les formulaires de saisie selon le nombre de passagers choisi
  */
 function genererFormulairesPassagers() {
     const container = document.getElementById('passengersContainer');
-    container.innerHTML = ''; 
-    
-    const nbPassagers = parseInt(document.getElementById('nbPassagers').value) || 1;
-    if (nbPassagers > 6) return; // Limite arbitraire pour éviter les abus d'affichage
-    
-    for (let i = 1; i <= nbPassagers; i++) {
+    const nbPassagers = lireNbPassagers();
+    if (!nbPassagers) return false;
+
+    // Les résultats affichés ne correspondent plus si le nombre de passagers change
+    if (container.children.length !== nbPassagers) {
+        document.getElementById('resultsPartage').innerHTML = '';
+    }
+
+    // Retire les formulaires en trop, sans toucher aux autres
+    while (container.children.length > nbPassagers) container.lastElementChild.remove();
+
+    // Ajoute les formulaires manquants : les saisies déjà faites sont conservées
+    for (let i = container.children.length + 1; i <= nbPassagers; i++) {
         const div = document.createElement('div');
         div.className = 'passenger-block';
         div.innerHTML = `
@@ -228,13 +438,17 @@ function genererFormulairesPassagers() {
         const nuitDemi = div.querySelector(`#tarifNuitDemi_${i}`);
         nuitDemi.disabled = true; 
     }
+    return true;
 }
 
 /**
  * Calcule les tarifs pour chaque passager en appliquant les abattements du transport partagé
  */
 function afficherTarifNPassagers() {
-    const nbPassagers = parseInt(document.getElementById('nbPassagers').value) || 1;
+    // Aligne d'abord les formulaires sur le nombre de passagers saisi
+    if (!genererFormulairesPassagers()) return;
+
+    const nbPassagers = lireNbPassagers();
     const resultsDiv = document.getElementById('resultsPartage');
     resultsDiv.innerHTML = '';
 
@@ -242,6 +456,8 @@ function afficherTarifNPassagers() {
     const abatt2pass = parseFloat(document.getElementById('abatt2pass').value);
     const abatt3pass = parseFloat(document.getElementById('abatt3pass').value);
     const abatt4pass = parseFloat(document.getElementById('abatt4pass').value);
+    const textes = []; // détail de chaque passager, pour la copie et le partage
+    let totalTAP = 0;
     
     // Boucle sur chaque formulaire de passager généré
     for (let i = 1; i <= nbPassagers; i++) {
@@ -254,7 +470,11 @@ function afficherTarifNPassagers() {
         };
 
         let resultats = calculerTarif(passager);
-        if (!resultats) continue;
+        if (!resultats) {
+            resultsDiv.insertAdjacentHTML('beforeend',
+                `<div class="passenger-result"><h4>Passager ${i}</h4><div>Veuillez renseigner la distance ❗</div></div>`);
+            continue;
+        }
 
         let totalTaxi = resultats.totalTaxi;
         let totalCPAM = resultats.totalCPAM;
@@ -266,20 +486,37 @@ function afficherTarifNPassagers() {
         else if (nbPassagers >= 4) reduction = abatt4pass;
         
         // Application de la réduction sur le tarif CPAM
+        if (reduction) {
+            resultats.lignesCPAM.push([`Abattement ${nbPassagers} passagers −${nombre(reduction * 100)} %`, -totalCPAM * reduction]);
+        }
         totalCPAM *= (1 - reduction);
+        resultats.totalCPAM = totalCPAM;
+        totalTAP += totalCPAM;
+        textes.push(`Passager ${i} : ${resultats.textType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km\n${texteDetail(resultats)}`);
 
         // Création de la ligne de résultat pour le passager concerné
         const result = document.createElement('div');
         result.className = 'passenger-result';
         result.innerHTML = `
             <h4>Passager ${i}</h4>
-            <div>🚖 Tarif estimé TAXI : ${totalTaxi.toFixed(2)} €</div>
-            <div>🚑 Tarif estimé TAP : ${totalCPAM.toFixed(2)} €</div>
+            <div>🚖 Tarif estimé TAXI : ${euros(totalTaxi)}</div>
+            <div>🚑 Tarif estimé TAP : ${euros(totalCPAM)}</div>
+            ${htmlDetail(resultats)}
         `;
         resultsDiv.appendChild(result);
         
         // On définit le type de course (badge) selon les données du premier passager
         if(i === 1) majTypeAffichage(resultats.textType);
+    }
+
+    // Total et partage seulement si tous les passagers sont calculés
+    if (textes.length === nbPassagers) {
+        const total = `Total TAP des ${nbPassagers} passagers : ${euros(totalTAP)}`;
+        if (nbPassagers > 1) {
+            resultsDiv.insertAdjacentHTML('beforeend', `<div class="passenger-result"><strong>${total}</strong></div>`);
+            textes.push(total);
+        }
+        ajouterBoutonsPartage(resultsDiv, textes.join('\n\n'));
     }
 }
 
@@ -453,9 +690,9 @@ async function chercherCarburant() {
     try {
         // 1. Géocodage du CP
         const gpsRes = await fetchAvecRetry(
-            `https://api-adresse.data.gouv.fr/search/?q=${cp}&postcode=${cp}&limit=1`
+            `https://data.geopf.fr/geocodage/search/?q=${cp}&postcode=${cp}&limit=1`
         );
-        if (!gpsRes.ok) throw new Error(`API Adresse: HTTP ${gpsRes.status}`);
+        if (!gpsRes.ok) throw new Error(`Géocodage IGN: HTTP ${gpsRes.status}`);
         const gpsData = await gpsRes.json();
 
         if (!gpsData.features || gpsData.features.length === 0) {
@@ -762,3 +999,41 @@ inputAttente.addEventListener('input', gererEtatNuitDemi);
 window.addEventListener('DOMContentLoaded', gererEtatNuitDemi);
 
 
+/* ==========================================================================
+   INSTALLATION SUR LE TÉLÉPHONE ET MODE HORS CONNEXION
+   ========================================================================== */
+
+// sw.js garde une copie du site sur l'appareil, pour calculer sans réseau
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(e => console.warn('Mode hors connexion indisponible', e));
+    });
+}
+
+const boutonInstaller = document.getElementById('boutonInstaller');
+const dejaInstalle = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+const estIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad récent
+let invitationInstallation = null;
+
+// Android et ordinateur : le navigateur signale que le site peut être installé
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    invitationInstallation = e;
+    boutonInstaller.hidden = false;
+});
+window.addEventListener('appinstalled', () => { boutonInstaller.hidden = true; });
+
+// iPhone et iPad : pas d'installation automatique, on explique la marche à suivre
+if (estIOS && !dejaInstalle) boutonInstaller.hidden = false;
+
+boutonInstaller.addEventListener('click', async () => {
+    if (invitationInstallation) {
+        invitationInstallation.prompt();
+        await invitationInstallation.userChoice;
+        invitationInstallation = null;
+        boutonInstaller.hidden = true;
+    } else {
+        alert("Pour installer l'application :\n\n1. Touchez le bouton Partager de votre navigateur.\n2. Choisissez « Sur l'écran d'accueil ».\n3. Touchez « Ajouter ».");
+    }
+});

@@ -528,3 +528,73 @@ input[type="checkbox"]:disabled + label {
     text-decoration: none;
     color: inherit;
 }
+
+/* Détail du calcul, copie et partage */
+.detail-calcul {
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: normal;
+    text-align: left;
+}
+
+.detail-calcul summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.detail-calcul table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+}
+
+.detail-calcul caption {
+    text-align: left;
+    font-weight: bold;
+    padding-bottom: 4px;
+}
+
+.detail-calcul td {
+    padding: 5px 0;
+    border-top: 1px solid #eee;
+    vertical-align: top;
+}
+
+.detail-calcul td:last-child {
+    padding-left: 10px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.detail-calcul .total td {
+    font-weight: bold;
+    border-top: 2px solid #ffcc00;
+}
+
+#resultsPartage > .passenger-result:not(:first-child) {
+    margin-top: 16px;
+}
+
+.boutons-partage {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 440px;
+}
+
+.boutons-partage button {
+    flex: 1;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+#boutonInstaller[hidden] {
+    display: none;
+}

@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Calculateur Taxi Vs TAP</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icone-180.png">
+    <meta name="theme-color" content="#ffcc00">
+    <meta name="apple-mobile-web-app-title" content="Taxi TAP">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -101,7 +104,7 @@
             </div>
 
             <label for="nbPassagers">Nombre de passagers :</label>
-            <input type="number" id="nbPassagers" min="1" value="2">
+            <input type="number" id="nbPassagers" min="1" max="6" value="2">
 
             <div id="passengersContainer"></div>
 
@@ -157,6 +160,9 @@
 
             <label for="priseChargeTAXI">Tarif de la prise en charge taxi (€)</label>
             <input type="number" id="priseChargeTAXI" step="0.01">
+
+            <p id="messageTarifs"></p>
+            <button type="button" class="pale" onclick="retablirTarifs()">Rétablir les tarifs officiels</button>
         </div>
 
         <div id="tab_graph" class="tab-content">
@@ -213,9 +219,11 @@
 
         </div>
 
+<button type="button" id="boutonInstaller" class="pale" hidden>Installer l'application</button>
+
 <div class="footer-bar">
 	<div class="convention">Convention 01112025</div>
-	<div class="version">v2.3.2</div>
+	<div class="version">v3.0.0</div>
 	<div class="copyright">© 2026 Taxi des Halles, <a href="https://taxiniort.fr" target="_blank" rel="noopener">taxiniort.fr</a></div>
 </div>
 

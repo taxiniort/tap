@@ -1,0 +1,30 @@
+{
+  "name": "Calculateur Taxi Vs TAP",
+  "short_name": "Taxi TAP",
+  "description": "Comparer le tarif taxi et le tarif CPAM d'un transport de patient (Deux-Sèvres).",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffef5",
+  "theme_color": "#ffcc00",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512-pleine.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
