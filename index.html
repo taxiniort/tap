@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="icone-180.png">
     <meta name="theme-color" content="#ffcc00">
     <meta name="apple-mobile-web-app-title" content="TAPimètre">
-    <link rel="stylesheet" href="style.css?v=3.8.3">
+    <link rel="stylesheet" href="style.css?v=3.9.0">
 </head>
 
 <body>
@@ -21,9 +21,12 @@
 					<h1 aria-label="TAPimètre">TAPIMETRE</h1>
 					<p>Calculateur Taxi vs TAP</p>
 				</div>
-				<button type="button" id="boutonPartagerApp" aria-label="Partager l'application" title="Partager l'application">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
-				</button>
+				<div class="boutons-entete">
+					<button type="button" id="boutonAide" aria-label="Mode d'emploi" title="Mode d'emploi">?</button>
+					<button type="button" id="boutonPartagerApp" aria-label="Partager l'application" title="Partager l'application">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+					</button>
+				</div>
 			</div>
 			<p id="messagePartage" aria-live="polite"></p>
 			<div class="zone-dep">
@@ -251,15 +254,103 @@
 
 <div class="footer-bar">
 	<div class="convention">Convention 01112025</div>
-	<div class="version">v3.8.3</div>
+	<div class="version">v3.9.0</div>
 	<div class="copyright">© 2026 Taxi des Halles, Niort</div>
 </div>
 
 
     </form>
 	
+    <!-- Mode d'emploi, ouvert par le bouton « ? » -->
+    <dialog id="aide" aria-labelledby="titreAide">
+        <div class="aide-titre">
+            <strong id="titreAide">Mode d'emploi</strong>
+            <button type="button" id="fermerAide" aria-label="Fermer">✖</button>
+        </div>
+        <div class="aide-contenu">
+            <details>
+                <summary><span class="aide-icone jaune" aria-hidden="true"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-441q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z"/></svg></span>Calculer une course</summary>
+                <div class="aide-texte">
+<ol>
+<li><b>Distance</b> : pour une consultation, seulement l'aller. Le retour est ajouté automatiquement.</li>
+<li><b>Durée</b> : l'attente en minutes pour une consultation. Laissez vide pour une <b>hospitalisation</b>.</li>
+<li>Cochez si besoin :
+<ul>
+<li><b>Aire métropolitaine</b> : le bouton <b>Métro.</b> donne la liste.</li>
+<li><b>Tarif nuit</b> : toute la course est de nuit.</li>
+<li><b>Tarif nuit 1 trajet sur 2</b> : consultation avec un trajet de jour et un de nuit.</li>
+</ul></li>
+<li>Touchez <b>Calculer le tarif</b>.</li>
+</ol>
+<p>Nuit en TAP : de 20 h à 8 h, le samedi dès 12 h, le dimanche et les jours fériés.</p>
+<p><b>Détail du calcul</b> montre chaque ligne. Vous pouvez ensuite copier ou partager le résultat.</p>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone jaune" aria-hidden="true"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M0-160v-112q0-34 17.5-62.5T64-378q62-31 126-46.5T320-441q66 0 130 15.5T576-378q29 15 46.5 43.5T640-272v112H0Zm700 0v-112q0-34-17.5-62.5T636-378q23-11 47-18.5t47-11.5q66 0 130 15.5T944-378q29 15 46.5 43.5T1008-272v112H700Zm-380-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 130 47t47 113q0 66-47 113t-113 47Zm400 0q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Z"/></svg></span>Transport partagé</summary>
+                <div class="aide-texte">
+<ol>
+<li>Indiquez le <b>nombre de passagers</b> (6 au plus), puis touchez <b>Créer les formulaires</b>.</li>
+<li>Remplissez la course de <b>chaque passager</b>.</li>
+<li>Touchez <b>Calculer le tarif pour tous les passagers</b>.</li>
+</ol>
+<p>L'abattement est appliqué à chacun, et le total TAP s'affiche en bas.</p>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone vert" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3H4a1 1 0 0 0-1 1v5a5 5 0 0 0 10 0V4a1 1 0 0 0-1-1h-1"></path><path d="M8 14v2a5 5 0 0 0 10 0v-3"></path><circle cx="18" cy="10.5" r="2.5"></circle></svg></span>Trouver un FINESS</summary>
+                <div class="aide-texte">
+<ul>
+<li>Tapez le nom d'un médecin ou d'un établissement, avec la ville si besoin : « hôpital niort ».</li>
+<li>Touchez le numéro pour le <b>copier</b>.</li>
+<li>La recherche porte sur le <b>département choisi en haut</b>. Pour le CHU de Poitiers, passez sur le 86, puis revenez au vôtre avant de calculer.</li>
+<li>Un cabinet libéral n'a souvent pas de FINESS. Un établissement sans médecin rattaché n'apparaît pas.</li>
+</ul>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone gris" aria-hidden="true"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-1 13.5l103 78-110 190-119-50q-11 8-23 15t-24 12L590-80H370Zm112-280q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Z"/></svg></span>Modifier les tarifs</summary>
+                <div class="aide-texte">
+<ul>
+<li>Les tarifs changent avec le <b>département choisi en haut</b>.</li>
+<li>Vous pouvez les modifier : vos changements restent sur votre appareil.</li>
+<li><b>Rétablir les tarifs officiels</b> annule vos changements.</li>
+</ul>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone gris" aria-hidden="true"><svg width="20" height="20" viewBox="0 -960 960 960"><path d="M160-160v-320h160v320H160Z" fill="#3498db"/><path d="M400-160v-640h160v640H400Z" fill="#f1c40f"/><path d="M640-160v-440h160v440H640Z" fill="#2ecc71"/></svg></span>Lire les graphiques</summary>
+                <div class="aide-texte">
+<p>Plus la barre est longue, plus la remise accordée en TAP est forte par rapport au tarif taxi.</p>
+<p>En bleu, hors aire métropolitaine. En orange, avec le supplément aire métropolitaine.</p>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone gris" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path><line x1="6" y1="10" x2="12" y2="10"></line><path d="M11 2h-4v4h4V2z"></path><path d="M15 10c1 0 2 .5 2 1.5V18a2 2 0 0 1-4 0v-1"></path><path d="M19 12l2-2-1-1-2 2"></path></svg></span>Prix des carburants</summary>
+                <div class="aide-texte">
+<ul>
+<li>Tapez un code postal puis touchez la loupe, ou touchez le bouton de position.</li>
+<li>Les stations à 10 km autour sont classées de la moins chère à la plus chère pour le gazole.</li>
+</ul>
+                </div>
+            </details>
+            <details>
+                <summary><span class="aide-icone noir" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>Installer sur le téléphone</summary>
+                <div class="aide-texte">
+<ul>
+<li><b>Android</b> : touchez <b>Installer l'application</b>, en bas de page.</li>
+<li><b>iPhone</b> : bouton Partager du navigateur, puis « Sur l'écran d'accueil ».</li>
+<li>Après une première visite, les calculs fonctionnent même sans réseau.</li>
+</ul>
+                </div>
+            </details>
+            <p class="aide-note">Ce sont des estimations : le compteur, la convention et l'arrêté préfectoral font foi.</p>
+            <a href="TAPimetre_mode_d_emploi.pdf" target="_blank" rel="noopener">📄 Version à imprimer (PDF)</a>
+        </div>
+    </dialog>
+
 	<!-- Laisser les appels aux javascripts en bas du code HTML ! -->
-    <script src="constantes.js?v=3.8.3"></script>
-    <script src="script.js?v=3.8.3"></script>
+    <script src="constantes.js?v=3.9.0"></script>
+    <script src="script.js?v=3.9.0"></script>
 </body>
 </html>

@@ -508,7 +508,8 @@ function afficherTarifNPassagers() {
         if (reduction) {
             resultats.lignesCPAM.push([`Abattement ${nbPassagers} passagers −${nombre(reduction * 100)} %`, -totalCPAM * reduction]);
         }
-        totalCPAM *= (1 - reduction);
+        // Arrondi au centime : le total est ainsi la somme exacte des montants affichés
+        totalCPAM = Math.round(totalCPAM * (1 - reduction) * 100) / 100;
         resultats.totalCPAM = totalCPAM;
         totalTAP += totalCPAM;
         textes.push(`Passager ${i} : ${resultats.textType}, ${nombre(Math.abs(parseFloat(passager.distance)))} km (dép. ${departement})\n${texteDetail(resultats)}`);
@@ -1113,6 +1114,21 @@ document.getElementById('boutonPartagerApp').addEventListener('click', async () 
     // Sinon (souvent sur ordinateur) : copie du lien
     message.textContent = await copierTexte(ADRESSE_SITE) ? 'Lien du site copié ✓' : ADRESSE_SITE;
     setTimeout(() => { message.textContent = ''; }, 3000);
+});
+
+
+/* ==========================================================================
+   MODE D'EMPLOI
+   ========================================================================== */
+
+const fenetreAide = document.getElementById('aide');
+document.getElementById('boutonAide').addEventListener('click', () => {
+    fenetreAide.querySelectorAll('details').forEach(d => { d.open = false; });
+    fenetreAide.showModal();
+});
+document.getElementById('fermerAide').addEventListener('click', () => fenetreAide.close());
+fenetreAide.addEventListener('click', (e) => {
+    if (e.target === fenetreAide) fenetreAide.close(); // appui en dehors de la fenêtre
 });
 
 
